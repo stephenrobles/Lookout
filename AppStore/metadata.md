@@ -86,7 +86,7 @@ Build 7 (1.3) fixes the pickers, multi-device publishing and camera tiles. Picke
 
 ## App Review Information
 
-- **Contact:** Stephen Robles
+- **Contact:** Stephen Robles (the email is passed to `Tools/appstore.mjs` as `ASC_EMAIL`, not kept here)
 - **Sign-in required:** No
 - **Notes:**
   Lookout has two parts under one bundle ID: an iPhone/iPad app that chooses what to show and publishes a snapshot of upcoming calendar events and reminders to the user's private CloudKit database, and an Apple TV app that displays the board. No account or server of ours is involved. To review without a paired phone, launch either app with the launch argument -LookoutDemo (Xcode scheme or a test harness); it then shows sample events, reminders, weather, cameras and accessories without touching iCloud. On a real Apple TV signed in to the same iCloud account as an iPhone running the app with Calendar access granted, the agenda appears within a minute. Weather requires a location set on the Apple TV in Settings (gear in the top-right corner of the board). Home panels show "No HomeKit cameras in this home" when the Apple TV is not part of a HomeKit home, which is expected.
