@@ -13,14 +13,33 @@ nonisolated enum LookoutSchemaSeed {
         CommandLine.arguments.contains("-LookoutSchemaSeed") && !LookoutStore.isDemo
     }
 
+    /// A 1×1 JPEG, which is all an image decoder ever sees of the seed photo.
+    static let seedPixel = Data(base64Encoded:
+        "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKpgA//Z")!
+
+    /// CloudKit records hold at most 1 MB, so a photo above that can only
+    /// be stored as an asset.
+    static let recordSizeLimit = 1_024 * 1_024
+
+    /// The photo the seed uploads. CloudKit learns a field from the form the
+    /// value takes: Core Data sends small data inline as
+    /// `CD_wallpaperImageData` and anything large as the separate field
+    /// `CD_wallpaperImageData_ckAsset`. The seed used to send the bare pixel,
+    /// so only the inline field was ever created, and in Production every
+    /// real wallpaper photo, which is large, was rejected along with the
+    /// whole board record. Padding the pixel past the record limit makes the
+    /// seed take the same path a real photo does. Decoders stop at the
+    /// JPEG's end marker and ignore the padding.
+    static let seedPhoto = seedPixel + Data(count: 2 * recordSizeLimit)
+
     @MainActor
     static func seed(into context: ModelContext) {
         let config = BoardConfig.fetchOrCreate(in: context)
-        // Every optional on the config gets a value once; the photo is a 1×1
-        // JPEG and is never shown because wallpaperUsesPhoto stays false.
-        if config.wallpaperImageData == nil {
-            config.wallpaperImageData = Data(base64Encoded:
-                "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKpgA//Z")
+        // Every optional on the config gets a value once. The photo has to be
+        // big enough to travel as an asset (see `seedPhoto`); it is never
+        // shown because wallpaperUsesPhoto stays false.
+        if (config.wallpaperImageData?.count ?? 0) < seedPhoto.count {
+            config.wallpaperImageData = seedPhoto
         }
         if config.lastPublishedAt == nil { config.lastPublishedAt = .now }
         if config.publishedFromDevice.isEmpty { config.publishedFromDevice = "Schema seed" }
@@ -68,6 +87,12 @@ nonisolated enum LookoutSchemaSeed {
             config[keyPath: keyPath] = ""
         }
         if config.publishedFromDevice == "Schema seed" { config.publishedFromDevice = "" }
+        // The seed photo has done its job once the schema is learned; do not
+        // leave two megabytes of padding syncing to every device.
+        if !config.wallpaperUsesPhoto, let photo = config.wallpaperImageData,
+           photo == seedPixel || (photo.count == seedPixel.count + 2 * recordSizeLimit && photo == seedPhoto) {
+            config.wallpaperImageData = nil
+        }
         try? context.save()
     }
 }

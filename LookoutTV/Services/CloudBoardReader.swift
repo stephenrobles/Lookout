@@ -54,12 +54,6 @@ final class CloudBoardReader {
     private static let pollInterval: Duration = .seconds(300)
     private static let wallpaperRefetchInterval: TimeInterval = 30 * 60
 
-    private enum RecordType {
-        static let config = "CD_BoardConfig"
-        static let event = "CD_AgendaEvent"
-        static let reminder = "CD_ReminderItem"
-    }
-
     /// Every field the board reads, without the wallpaper photo: that is an
     /// asset of up to a few megabytes and is fetched on its own, when needed.
     /// Core Data moves an oversized string into a `_ckAsset` twin, which can
@@ -158,104 +152,15 @@ final class CloudBoardReader {
     // MARK: Decoding
 
     private func rebuild() {
-        let all = Array(records.values)
-
-        let configs = all.filter { $0.recordType == RecordType.config }.map { ($0, Self.snapshot(from: $0)) }
-        // Same order as `BoardConfig.ranked`.
-        let best = configs.max { a, b in
-            if a.1.updatedAt != b.1.updatedAt { return a.1.updatedAt < b.1.updatedAt }
-            return (a.1.lastPublishedAt ?? .distantPast) < (b.1.lastPublishedAt ?? .distantPast)
-        }
-        snapshot = best?.1
-        configID = best?.0.recordID
-        if best == nil || best?.1.wallpaperUsesPhoto == false {
+        let board = CloudBoardDecoder.decode(records.values)
+        snapshot = board.snapshot
+        configID = board.configID
+        if board.snapshot?.wallpaperUsesPhoto != true {
             wallpaperData = nil
             wallpaperTag = nil
         }
-
-        events = all.filter { $0.recordType == RecordType.event }.map { Self.event(from: $0) }
-            .sorted { $0.startDate < $1.startDate }
-        reminders = all.filter { $0.recordType == RecordType.reminder }.map { Self.reminder(from: $0) }
-            .sorted { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) }
-    }
-
-    private static func string(_ record: CKRecord, _ name: String) -> String? {
-        if let value = record["CD_\(name)"] as? String { return value }
-        if let asset = record["CD_\(name)_ckAsset"] as? CKAsset, let url = asset.fileURL,
-           let data = try? Data(contentsOf: url) {
-            return String(data: data, encoding: .utf8)
-        }
-        return nil
-    }
-
-    private static func bool(_ record: CKRecord, _ name: String) -> Bool? {
-        (record["CD_\(name)"] as? NSNumber)?.boolValue
-    }
-
-    private static func int(_ record: CKRecord, _ name: String) -> Int? {
-        (record["CD_\(name)"] as? NSNumber)?.intValue
-    }
-
-    private static func double(_ record: CKRecord, _ name: String) -> Double? {
-        (record["CD_\(name)"] as? NSNumber)?.doubleValue
-    }
-
-    private static func date(_ record: CKRecord, _ name: String) -> Date? {
-        record["CD_\(name)"] as? Date
-    }
-
-    private static func uuid(_ record: CKRecord) -> UUID {
-        (record["CD_id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID()
-    }
-
-    /// Goes through `BoardConfig`'s own accessors so the markers and
-    /// defaults are read exactly as the synced store reads them. The object
-    /// is never inserted anywhere.
-    private static func snapshot(from record: CKRecord) -> BoardSnapshot {
-        let config = BoardConfig()
-        if let value = string(record, "enabledPanelsRaw") { config.enabledPanelsRaw = value }
-        if let value = string(record, "panelOrderRaw") { config.panelOrderRaw = value }
-        if let value = string(record, "wallpaperPresetRaw") { config.wallpaperPresetRaw = value }
-        if let value = bool(record, "wallpaperUsesPhoto") { config.wallpaperUsesPhoto = value }
-        if let value = double(record, "wallpaperDim") { config.wallpaperDim = value }
-        if let value = double(record, "wallpaperBlur") { config.wallpaperBlur = value }
-        if let value = string(record, "selectedCameraIDsRaw") { config.selectedCameraIDsRaw = value }
-        if let value = string(record, "selectedAccessoryIDsRaw") { config.selectedAccessoryIDsRaw = value }
-        if let value = string(record, "selectedReminderListIDsRaw") { config.selectedReminderListIDsRaw = value }
-        if let value = int(record, "maxReminders") { config.maxReminders = value }
-        if let value = bool(record, "showHomeAlerts") { config.showHomeAlerts = value }
-        config.lastPublishedAt = date(record, "lastPublishedAt")
-        if let value = string(record, "publishedFromDevice") { config.publishedFromDevice = value }
-        if let value = date(record, "updatedAt") { config.updatedAt = value }
-        return BoardSnapshot(config: config)
-    }
-
-    private static func event(from record: CKRecord) -> AgendaEvent {
-        let event = AgendaEvent()
-        event.id = uuid(record)
-        event.occurrenceKey = string(record, "occurrenceKey") ?? record.recordID.recordName
-        event.title = string(record, "title") ?? ""
-        event.startDate = date(record, "startDate") ?? .distantPast
-        event.endDate = date(record, "endDate") ?? .distantPast
-        event.isAllDay = bool(record, "isAllDay") ?? false
-        event.location = string(record, "location") ?? ""
-        event.calendarTitle = string(record, "calendarTitle") ?? ""
-        if let value = string(record, "colorHex") { event.colorHex = value }
-        return event
-    }
-
-    private static func reminder(from record: CKRecord) -> ReminderItem {
-        let reminder = ReminderItem()
-        reminder.id = uuid(record)
-        reminder.reminderIdentifier = string(record, "reminderIdentifier") ?? record.recordID.recordName
-        reminder.title = string(record, "title") ?? ""
-        reminder.dueDate = date(record, "dueDate")
-        reminder.hasTime = bool(record, "hasTime") ?? false
-        reminder.listTitle = string(record, "listTitle") ?? ""
-        if let value = string(record, "colorHex") { reminder.colorHex = value }
-        reminder.priority = int(record, "priority") ?? 0
-        reminder.isFlagged = bool(record, "isFlagged") ?? false
-        return reminder
+        events = board.events
+        reminders = board.reminders
     }
 
     // MARK: Wallpaper
@@ -293,5 +198,120 @@ final class CloudBoardReader {
         isRefreshing = true
         defer { isRefreshing = false }
         await fetchWallpaperIfNeeded()
+    }
+}
+
+/// Turns the `CD_` records SwiftData mirrors into iCloud into what the board
+/// shows. Kept apart from the fetching so it can be tested with records made
+/// by hand: the format is Core Data's, not ours, and a wrong field name here
+/// fails silently as "no board".
+enum CloudBoardDecoder {
+    enum RecordType {
+        static let config = "CD_BoardConfig"
+        static let event = "CD_AgendaEvent"
+        static let reminder = "CD_ReminderItem"
+    }
+
+    struct Board {
+        /// Nil when iCloud holds no config record.
+        var snapshot: BoardSnapshot?
+        var configID: CKRecord.ID?
+        var events: [AgendaEvent] = []
+        var reminders: [ReminderItem] = []
+    }
+
+    static func decode(_ records: some Collection<CKRecord>) -> Board {
+        let configs = records.filter { $0.recordType == RecordType.config }.map { ($0, snapshot(from: $0)) }
+        // Same order as `BoardConfig.ranked`.
+        let best = configs.max { a, b in
+            if a.1.updatedAt != b.1.updatedAt { return a.1.updatedAt < b.1.updatedAt }
+            return (a.1.lastPublishedAt ?? .distantPast) < (b.1.lastPublishedAt ?? .distantPast)
+        }
+        return Board(
+            snapshot: best?.1,
+            configID: best?.0.recordID,
+            events: records.filter { $0.recordType == RecordType.event }.map { event(from: $0) }
+                .sorted { $0.startDate < $1.startDate },
+            reminders: records.filter { $0.recordType == RecordType.reminder }.map { reminder(from: $0) }
+                .sorted { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) })
+    }
+
+    static func string(_ record: CKRecord, _ name: String) -> String? {
+        if let value = record["CD_\(name)"] as? String { return value }
+        if let asset = record["CD_\(name)_ckAsset"] as? CKAsset, let url = asset.fileURL,
+           let data = try? Data(contentsOf: url) {
+            return String(data: data, encoding: .utf8)
+        }
+        return nil
+    }
+
+    static func bool(_ record: CKRecord, _ name: String) -> Bool? {
+        (record["CD_\(name)"] as? NSNumber)?.boolValue
+    }
+
+    static func int(_ record: CKRecord, _ name: String) -> Int? {
+        (record["CD_\(name)"] as? NSNumber)?.intValue
+    }
+
+    static func double(_ record: CKRecord, _ name: String) -> Double? {
+        (record["CD_\(name)"] as? NSNumber)?.doubleValue
+    }
+
+    static func date(_ record: CKRecord, _ name: String) -> Date? {
+        record["CD_\(name)"] as? Date
+    }
+
+    static func uuid(_ record: CKRecord) -> UUID {
+        (record["CD_id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID()
+    }
+
+    /// Goes through `BoardConfig`'s own accessors so the markers and
+    /// defaults are read exactly as the synced store reads them. The object
+    /// is never inserted anywhere.
+    static func snapshot(from record: CKRecord) -> BoardSnapshot {
+        let config = BoardConfig()
+        if let value = string(record, "enabledPanelsRaw") { config.enabledPanelsRaw = value }
+        if let value = string(record, "panelOrderRaw") { config.panelOrderRaw = value }
+        if let value = string(record, "wallpaperPresetRaw") { config.wallpaperPresetRaw = value }
+        if let value = bool(record, "wallpaperUsesPhoto") { config.wallpaperUsesPhoto = value }
+        if let value = double(record, "wallpaperDim") { config.wallpaperDim = value }
+        if let value = double(record, "wallpaperBlur") { config.wallpaperBlur = value }
+        if let value = string(record, "selectedCameraIDsRaw") { config.selectedCameraIDsRaw = value }
+        if let value = string(record, "selectedAccessoryIDsRaw") { config.selectedAccessoryIDsRaw = value }
+        if let value = string(record, "selectedReminderListIDsRaw") { config.selectedReminderListIDsRaw = value }
+        if let value = int(record, "maxReminders") { config.maxReminders = value }
+        if let value = bool(record, "showHomeAlerts") { config.showHomeAlerts = value }
+        config.lastPublishedAt = date(record, "lastPublishedAt")
+        if let value = string(record, "publishedFromDevice") { config.publishedFromDevice = value }
+        if let value = date(record, "updatedAt") { config.updatedAt = value }
+        return BoardSnapshot(config: config)
+    }
+
+    static func event(from record: CKRecord) -> AgendaEvent {
+        let event = AgendaEvent()
+        event.id = uuid(record)
+        event.occurrenceKey = string(record, "occurrenceKey") ?? record.recordID.recordName
+        event.title = string(record, "title") ?? ""
+        event.startDate = date(record, "startDate") ?? .distantPast
+        event.endDate = date(record, "endDate") ?? .distantPast
+        event.isAllDay = bool(record, "isAllDay") ?? false
+        event.location = string(record, "location") ?? ""
+        event.calendarTitle = string(record, "calendarTitle") ?? ""
+        if let value = string(record, "colorHex") { event.colorHex = value }
+        return event
+    }
+
+    static func reminder(from record: CKRecord) -> ReminderItem {
+        let reminder = ReminderItem()
+        reminder.id = uuid(record)
+        reminder.reminderIdentifier = string(record, "reminderIdentifier") ?? record.recordID.recordName
+        reminder.title = string(record, "title") ?? ""
+        reminder.dueDate = date(record, "dueDate")
+        reminder.hasTime = bool(record, "hasTime") ?? false
+        reminder.listTitle = string(record, "listTitle") ?? ""
+        if let value = string(record, "colorHex") { reminder.colorHex = value }
+        reminder.priority = int(record, "priority") ?? 0
+        reminder.isFlagged = bool(record, "isFlagged") ?? false
+        return reminder
     }
 }

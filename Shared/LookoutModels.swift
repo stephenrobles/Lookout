@@ -165,6 +165,19 @@ nonisolated enum SourceSelection {
         return normalized(ids, among: allIDs)
     }
 
+    /// The chosen items out of `all`, in the selection's order. A chosen
+    /// item that is not here right now (HomeKit still loading, a camera
+    /// offline or renamed) is simply missing: it must not bring back the
+    /// ones nobody chose. Only keys from before 1.1, which were per-device
+    /// identifiers and can never match, still fall back to everything.
+    static func pick<Item: Identifiable>(_ selection: [String], from all: [Item]) -> [Item] where Item.ID == String {
+        guard let wanted = chosenIDs(selection) else { return all }
+        guard !wanted.isEmpty else { return [] }
+        let picked = wanted.compactMap { id in all.first { $0.id == id } }
+        let legacy = wanted.allSatisfy { !$0.contains("|") }
+        return picked.isEmpty && legacy ? all : picked
+    }
+
     static func normalized(_ ids: [String], among allIDs: [String]) -> [String] {
         let ids = ids.filter { $0 != noneMarker }
         if ids.isEmpty { return [noneMarker] }

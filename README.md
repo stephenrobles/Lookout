@@ -31,11 +31,23 @@ Both apps accept the `-LookoutDemo` launch argument. It swaps in an in-memory st
 xcrun simctl launch booted fm.beard.Lookout -LookoutDemo
 ```
 
+## Tests
+
+Two unit test bundles, written with Swift Testing and hosted by the apps. The schemes launch the host with `-LookoutDemo`, so a test run uses the in-memory store and never touches iCloud.
+
+- `LookoutTests` (scheme `Lookout`): which config record wins when there are duplicates and what a new one looks like, the all / none / some selection rules and HomeKit keys, which device publishes and when one takes over (`PublisherSuccession`), and the schema seed.
+- `LookoutTVTests` (scheme `LookoutTV`): `CloudBoardDecoder`, which turns the `CD_` records read straight from iCloud into the board, checked against records built by hand.
+
+```bash
+xcodebuild test -project Lookout.xcodeproj -scheme Lookout -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+xcodebuild test -project Lookout.xcodeproj -scheme LookoutTV -destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation) (at 1080p)'
+```
+
 ## Apple Developer setup (done 2026-10-21)
 
 - App Store Connect record "Lookout: TV Dashboard" (originally "Lookout: Apple TV Dashboard"; App Review rejected that name under guideline 5.2.5), bundle ID `fm.beard.Lookout`, SKU `lookout`, platforms iOS and tvOS.
 - App ID capabilities: Push Notifications, HomeKit, iCloud with container `iCloud.fm.beard.Lookout`, WeatherKit (Capabilities tab and App Services tab).
-- **CloudKit schema** – CloudKit only learns record types and fields from records that actually sync, so a fresh container shows nothing to deploy. In Xcode, edit the Lookout scheme → Run → Arguments and add `-LookoutSchemaSeed`, run a Debug build on an iPhone signed in to iCloud, wait a minute, then in CloudKit Console (Development) confirm `CD_BoardConfig`, `CD_AgendaEvent` and `CD_ReminderItem` exist, including `CD_wallpaperImageData_ckAsset`, and click Deploy Schema Changes. Remove the argument and run again; the seed event and reminder disappear on the next publish. Repeat whenever a model gains a field. Debug builds use `Development`, Release builds use `Production` (`LOOKOUT_CLOUDKIT_ENVIRONMENT`).
+- **CloudKit schema** – CloudKit only learns record types and fields from records that actually sync, so a fresh container shows nothing to deploy. In Xcode, edit the Lookout scheme → Run → Arguments and add `-LookoutSchemaSeed`, run a Debug build on an iPhone signed in to iCloud, wait a minute, then in CloudKit Console (Development) confirm `CD_BoardConfig`, `CD_AgendaEvent` and `CD_ReminderItem` exist, including `CD_wallpaperImageData_ckAsset`, and click Deploy Schema Changes. The seed pads its photo past CloudKit's 1 MB record limit so it is uploaded as an asset; that field is the one real wallpaper photos use, and it was missing from Production until 2026-11-24 because the seed used to send a bare 1×1 pixel inline. Remove the argument and run again; the seed event and reminder disappear on the next publish. Repeat whenever a model gains a field. Debug builds use `Development`, Release builds use `Production` (`LOOKOUT_CLOUDKIT_ENVIRONMENT`).
 
 ## Uploading to TestFlight
 

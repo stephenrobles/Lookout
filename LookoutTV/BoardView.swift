@@ -213,24 +213,10 @@ struct BoardView: View {
     }
 
     private func visibleCameras(_ snapshot: BoardSnapshot) -> [CameraEntry] {
-        Array(Self.chosen(snapshot.selectedCameraIDs, from: home.cameras).prefix(4))
+        Array(SourceSelection.pick(snapshot.selectedCameraIDs, from: home.cameras).prefix(4))
     }
 
     private func visibleStatuses(_ snapshot: BoardSnapshot) -> [HomeStatusItem] {
-        Self.chosen(snapshot.selectedAccessoryIDs, from: home.statuses)
-    }
-
-    /// Keeps the phone's order. An empty selection means everything and the
-    /// "none" marker means nothing. A chosen item that is not here right now
-    /// (HomeKit still loading, a camera offline or renamed) is simply
-    /// missing: it must not bring back the cameras nobody chose. Only keys
-    /// from before 1.1, which were per-device identifiers and can never
-    /// match, still fall back to everything.
-    private static func chosen<Item: Identifiable>(_ ids: [String], from all: [Item]) -> [Item] where Item.ID == String {
-        guard let wanted = SourceSelection.chosenIDs(ids) else { return all }
-        guard !wanted.isEmpty else { return [] }
-        let picked = wanted.compactMap { id in all.first { $0.id == id } }
-        let legacy = wanted.allSatisfy { !$0.contains("|") }
-        return picked.isEmpty && legacy ? all : picked
+        SourceSelection.pick(snapshot.selectedAccessoryIDs, from: home.statuses)
     }
 }
