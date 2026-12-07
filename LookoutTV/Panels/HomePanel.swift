@@ -7,6 +7,11 @@ struct HomePanel: View {
     let isDenied: Bool
     /// The iPhone picker has every accessory switched off.
     var noneChosen = false
+    /// The name of this Apple TV's home when it has accessories but none of
+    /// the ones chosen on the iPhone.
+    var chosenElsewhere: String? = nil
+    /// Every home is on this board: group the chips under their home's name.
+    var showsHomeNames = false
     let settings: TVSettings
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
@@ -18,18 +23,41 @@ struct HomePanel: View {
             } else if !isReady {
                 message(String(localized: "Connecting to your home…"))
             } else if items.isEmpty {
-                message(noneChosen ? String(localized: "No accessories chosen. Pick some in the Lookout app on your iPhone.")
-                                   : String(localized: "No lights, plugs, locks, doors or sensors in your home."))
+                if let chosenElsewhere, !noneChosen {
+                    message(String(localized: "None of the accessories chosen on your iPhone are in \(chosenElsewhere). Pick some there, or show every home in Settings on this Apple TV."))
+                } else {
+                    message(noneChosen ? String(localized: "No accessories chosen. Pick some in the Lookout app on your iPhone.")
+                                       : String(localized: "No lights, plugs, locks, doors or sensors in your home."))
+                }
             } else {
                 Color.clear.overlay(alignment: .topLeading) {
-                    LazyVGrid(columns: columns, spacing: 14) {
-                        ForEach(items) { item in
-                            chip(item)
+                    if showsHomeNames {
+                        VStack(alignment: .leading, spacing: 14) {
+                            ForEach(HomeScope.grouped(items) { $0.home }, id: \.home) { group in
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text(group.home)
+                                        .font(BoardTheme.label)
+                                        .textCase(.uppercase)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                    grid(group.items)
+                                }
+                            }
                         }
+                    } else {
+                        grid(items)
                     }
                 }
                 .clipped()
                 .bottomFade()
+            }
+        }
+    }
+
+    private func grid(_ items: [HomeStatusItem]) -> some View {
+        LazyVGrid(columns: columns, spacing: 14) {
+            ForEach(items) { item in
+                chip(item)
             }
         }
     }

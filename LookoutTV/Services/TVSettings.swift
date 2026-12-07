@@ -43,6 +43,10 @@ final class TVSettings {
     var temperature: TemperatureChoice { didSet { defaults.set(temperature.rawValue, forKey: "temperature") } }
     var clock: ClockChoice { didSet { defaults.set(clock.rawValue, forKey: "clock") } }
     var wallpaperChoice: String { didSet { defaults.set(wallpaperChoice, forKey: "wallpaperChoice") } }
+    /// The home this Apple TV shows, as HomeKit's identifier on this device
+    /// and the name it had when chosen. Empty means every home. See `HomeScope`.
+    var homeChoiceID: String { didSet { defaults.set(homeChoiceID, forKey: "homeChoiceID") } }
+    var homeChoiceName: String { didSet { defaults.set(homeChoiceName, forKey: "homeChoiceName") } }
 
     private init() {
         locationName = defaults.string(forKey: "locationName") ?? ""
@@ -51,6 +55,8 @@ final class TVSettings {
         temperature = TemperatureChoice(rawValue: defaults.string(forKey: "temperature") ?? "") ?? .automatic
         clock = ClockChoice(rawValue: defaults.string(forKey: "clock") ?? "") ?? .automatic
         wallpaperChoice = defaults.string(forKey: "wallpaperChoice") ?? Self.followPhoneWallpaper
+        homeChoiceID = defaults.string(forKey: "homeChoiceID") ?? HomeScope.allHomes
+        homeChoiceName = defaults.string(forKey: "homeChoiceName") ?? ""
         if LookoutStore.isDemo, latitude == nil {
             locationName = "Foothill Ranch"
             latitude = 33.6866
@@ -67,6 +73,16 @@ final class TVSettings {
         locationName = name
         self.latitude = latitude
         self.longitude = longitude
+    }
+
+    /// The chosen home among the ones HomeKit reports now, or nil for every home.
+    func activeHome(among homes: [HomeRef]) -> HomeRef? {
+        HomeScope.active(choiceID: homeChoiceID, choiceName: homeChoiceName, homes: homes)
+    }
+
+    func chooseHome(_ home: HomeRef?) {
+        homeChoiceID = home?.id ?? HomeScope.allHomes
+        homeChoiceName = home?.name ?? ""
     }
 
     var usesFahrenheit: Bool {

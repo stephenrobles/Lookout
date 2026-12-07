@@ -41,8 +41,9 @@ final class HomeMonitor: NSObject, HMHomeManagerDelegate, HMAccessoryDelegate {
     private(set) var isDenied = false
     private(set) var cameras: [CameraEntry] = []
     private(set) var statuses: [HomeStatusItem] = []
-    /// True when the account has more than one home, so names can say which.
-    private(set) var hasMultipleHomes = false
+    /// Every home this Apple TV can see, by name. More than one means names
+    /// have to say which home, and Settings offers to show just one.
+    private(set) var homes: [HomeRef] = []
 
     func start() {
         guard manager == nil else { return }
@@ -68,6 +69,19 @@ final class HomeMonitor: NSObject, HMHomeManagerDelegate, HMAccessoryDelegate {
                 HomeStatusItem(id: "demo-7", name: "Christmas Tree", room: "Living Room", home: "Home", kind: .outlet, symbolName: "powerplug",
                                stateText: String(localized: "Off"), isAlert: false, isReachable: true, celsius: nil),
             ]
+            homes = [HomeRef(id: "demo-home", name: "Home")]
+            if LookoutStore.demoHasTwoHomes {
+                cameras.append(CameraEntry(id: "demo-cam-4", name: "Dock Camera", room: "Outside", home: "Lake Cabin", profile: nil))
+                statuses += [
+                    HomeStatusItem(id: "demo-8", name: "Front Door", room: "Entry", home: "Lake Cabin", kind: .lock, symbolName: "lock.open.fill",
+                                   stateText: String(localized: "Unlocked"), isAlert: true, isReachable: true, celsius: nil),
+                    HomeStatusItem(id: "demo-9", name: "Boathouse", room: "Outside", home: "Lake Cabin", kind: .garageDoor, symbolName: "door.garage.closed",
+                                   stateText: String(localized: "Closed"), isAlert: false, isReachable: true, celsius: nil),
+                    HomeStatusItem(id: "demo-10", name: "Great Room", room: "Great Room", home: "Lake Cabin", kind: .temperature, symbolName: "thermometer.medium",
+                                   stateText: "", isAlert: false, isReachable: true, celsius: 17.5),
+                ]
+                homes.append(HomeRef(id: "demo-cabin", name: "Lake Cabin"))
+            }
             isReady = true
             return
         }
@@ -167,7 +181,9 @@ final class HomeMonitor: NSObject, HMHomeManagerDelegate, HMAccessoryDelegate {
         }
         self.cameras = cameras.sorted { Self.ordered($0.home, $0.name, before: $1.home, $1.name) }
         self.statuses = statuses.sorted { Self.ordered($0.home, $0.name, before: $1.home, $1.name) }
-        hasMultipleHomes = manager.homes.count > 1
+        homes = manager.homes
+            .map { HomeRef(id: $0.uniqueIdentifier.uuidString, name: $0.name) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         isReady = true
     }
 

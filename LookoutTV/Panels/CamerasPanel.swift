@@ -9,6 +9,11 @@ struct CamerasPanel: View {
     let isDenied: Bool
     /// The iPhone picker has every camera switched off.
     var noneChosen = false
+    /// The name of this Apple TV's home when it has cameras but none of the
+    /// ones chosen on the iPhone.
+    var chosenElsewhere: String? = nil
+    /// Every home is on this board: captions say which home a camera is in.
+    var showsHomeNames = false
     let open: (CameraEntry) -> Void
 
     private let tileSpacing: CGFloat = 16
@@ -20,8 +25,12 @@ struct CamerasPanel: View {
             } else if !isReady {
                 message(String(localized: "Connecting to your home…"))
             } else if cameras.isEmpty {
-                message(noneChosen ? String(localized: "No cameras chosen. Pick some in the Lookout app on your iPhone.")
-                                   : String(localized: "No HomeKit cameras in this home."))
+                if let chosenElsewhere, !noneChosen {
+                    message(String(localized: "None of the cameras chosen on your iPhone are in \(chosenElsewhere). Pick some there, or show every home in Settings on this Apple TV."))
+                } else {
+                    message(noneChosen ? String(localized: "No cameras chosen. Pick some in the Lookout app on your iPhone.")
+                                       : String(localized: "No HomeKit cameras in this home."))
+                }
             } else if cameras.count <= 2 {
                 VStack(spacing: tileSpacing) {
                     ForEach(cameras) { camera in
@@ -49,7 +58,7 @@ struct CamerasPanel: View {
         Button {
             open(camera)
         } label: {
-            CameraTile(camera: camera, compact: cameras.count > 2)
+            CameraTile(camera: camera, compact: cameras.count > 2, showsHomeName: showsHomeNames)
                 .aspectRatio(16 / 9, contentMode: .fit)
         }
         .buttonStyle(CameraTileButtonStyle())
@@ -86,11 +95,13 @@ private struct CameraTileButtonLabel: View {
 private struct CameraTile: View {
     let camera: CameraEntry
     let compact: Bool
+    let showsHomeName: Bool
     private let feed: CameraFeed
 
-    init(camera: CameraEntry, compact: Bool) {
+    init(camera: CameraEntry, compact: Bool, showsHomeName: Bool = false) {
         self.camera = camera
         self.compact = compact
+        self.showsHomeName = showsHomeName
         feed = CameraFeedRegistry.shared.feed(for: camera)
     }
 
@@ -121,10 +132,19 @@ private struct CameraTile: View {
                 if feed.isLive {
                     Circle().fill(.red).frame(width: 10, height: 10)
                 }
-                Text(camera.name)
-                    .font(compact ? BoardTheme.chipState : BoardTheme.chipTitle)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 0) {
+                    if showsHomeName, !camera.home.isEmpty {
+                        Text(camera.home)
+                            .font(.system(size: compact ? 17 : 19, weight: .semibold))
+                            .textCase(.uppercase)
+                            .opacity(0.75)
+                            .lineLimit(1)
+                    }
+                    Text(camera.name)
+                        .font(compact ? BoardTheme.chipState : BoardTheme.chipTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
@@ -155,11 +175,13 @@ struct DemoCameraPlaceholder: View {
 /// stream starts.
 struct LiveCameraView: View {
     let camera: CameraEntry
+    let showsHomeName: Bool
     @Environment(\.dismiss) private var dismiss
     private let feed: CameraFeed
 
-    init(camera: CameraEntry) {
+    init(camera: CameraEntry, showsHomeName: Bool = false) {
         self.camera = camera
+        self.showsHomeName = showsHomeName
         feed = CameraFeedRegistry.shared.feed(for: camera)
     }
 
@@ -191,6 +213,12 @@ struct LiveCameraView: View {
                 }
                 Text(camera.name)
                     .font(BoardTheme.cardTitle)
+                if showsHomeName, !camera.home.isEmpty {
+                    Text(camera.home)
+                        .font(BoardTheme.rowSecondary)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if !feed.isLive, let error = feed.errorText {
                     Text(error)
                         .font(BoardTheme.rowSecondary)

@@ -96,6 +96,7 @@ struct BoardView: View {
                 VStack(alignment: .leading, spacing: BoardTheme.gutter) {
                     ClockPanel(events: events,
                                alerts: snapshot.showHomeAlerts ? visibleStatuses(snapshot).filter(\.isAlert) : [],
+                               showsHomeNames: showsHomeNames,
                                settings: settings)
                     if snapshot.isEnabled(.weather) {
                         WeatherPanel(weather: weather, settings: settings) { showSettings = true }
@@ -185,10 +186,10 @@ struct BoardView: View {
             LookoutStore.requestResetOnNextLaunch()
         }
         .fullScreenCover(isPresented: $showSettings) {
-            TVSettingsView(snapshot: snapshot, source: board.source)
+            TVSettingsView(snapshot: snapshot, source: board.source, homes: home.homes)
         }
         .fullScreenCover(item: $liveCamera) { camera in
-            LiveCameraView(camera: camera)
+            LiveCameraView(camera: camera, showsHomeName: showsHomeNames)
         }
     }
 
@@ -196,13 +197,19 @@ struct BoardView: View {
     private func rightPanel(_ kind: PanelKind, snapshot: BoardSnapshot, reminders: [ReminderItem]) -> some View {
         switch kind {
         case .cameras:
-            CamerasPanel(cameras: visibleCameras(snapshot), isReady: home.isReady, isDenied: home.isDenied,
-                         noneChosen: SourceSelection.isNone(snapshot.selectedCameraIDs)) { camera in
+            let cameras = visibleCameras(snapshot)
+            CamerasPanel(cameras: cameras, isReady: home.isReady, isDenied: home.isDenied,
+                         noneChosen: SourceSelection.isNone(snapshot.selectedCameraIDs),
+                         chosenElsewhere: cameras.isEmpty && !camerasInScope.isEmpty ? activeHome?.name : nil,
+                         showsHomeNames: showsHomeNames) { camera in
                 liveCamera = camera
             }
         case .home:
-            HomePanel(items: visibleStatuses(snapshot), isReady: home.isReady, isDenied: home.isDenied,
-                      noneChosen: SourceSelection.isNone(snapshot.selectedAccessoryIDs), settings: settings)
+            let statuses = visibleStatuses(snapshot)
+            HomePanel(items: statuses, isReady: home.isReady, isDenied: home.isDenied,
+                      noneChosen: SourceSelection.isNone(snapshot.selectedAccessoryIDs),
+                      chosenElsewhere: statuses.isEmpty && !statusesInScope.isEmpty ? activeHome?.name : nil,
+                      showsHomeNames: showsHomeNames, settings: settings)
                 .frame(maxHeight: .infinity, alignment: .top)
         case .reminders:
             RemindersPanel(reminders: reminders, limit: snapshot.maxReminders, settings: settings)
@@ -212,11 +219,30 @@ struct BoardView: View {
         }
     }
 
+    // MARK: Home scope
+
+    /// The one home this Apple TV is set to show, or nil for every home.
+    private var activeHome: HomeRef? { settings.activeHome(among: home.homes) }
+
+    private var showsHomeNames: Bool {
+        HomeScope.showsHomeNames(active: activeHome, homes: home.homes)
+    }
+
+    private var camerasInScope: [CameraEntry] {
+        HomeScope.items(home.cameras, in: activeHome) { $0.home }
+    }
+
+    private var statusesInScope: [HomeStatusItem] {
+        HomeScope.items(home.statuses, in: activeHome) { $0.home }
+    }
+
+    /// The iPhone's choice applied to this TV's home. The home comes first,
+    /// so the four camera tiles are four from this house.
     private func visibleCameras(_ snapshot: BoardSnapshot) -> [CameraEntry] {
-        Array(SourceSelection.pick(snapshot.selectedCameraIDs, from: home.cameras).prefix(4))
+        Array(SourceSelection.pick(snapshot.selectedCameraIDs, from: camerasInScope).prefix(4))
     }
 
     private func visibleStatuses(_ snapshot: BoardSnapshot) -> [HomeStatusItem] {
-        SourceSelection.pick(snapshot.selectedAccessoryIDs, from: home.statuses)
+        SourceSelection.pick(snapshot.selectedAccessoryIDs, from: statusesInScope)
     }
 }

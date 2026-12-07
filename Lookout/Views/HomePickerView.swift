@@ -39,6 +39,12 @@ struct HomePickerView: View {
                                 get: { config.selectedAccessoryIDs },
                                 set: { config.selectedAccessoryIDs = $0; publisher.schedulePublish(after: 1, claim: true) }
                               ))
+                if directory.hasMultipleHomes {
+                    Section {
+                    } footer: {
+                        Text("Every Apple TV shows these choices. To show just one home on an Apple TV, open Settings in Lookout on that Apple TV and choose it under Home.")
+                    }
+                }
             }
         }
         .navigationTitle("Home")

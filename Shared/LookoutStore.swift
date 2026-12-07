@@ -14,6 +14,12 @@ nonisolated enum LookoutStore {
         CommandLine.arguments.contains("-LookoutDemo")
     }
 
+    /// `-LookoutDemoTwoHomes`, with `-LookoutDemo`, gives the sample home a
+    /// second one, to try the per-TV home setting without a second house.
+    static var demoHasTwoHomes: Bool {
+        isDemo && CommandLine.arguments.contains("-LookoutDemoTwoHomes")
+    }
+
     /// How the store was opened this launch: normally, after discarding a
     /// copy that would not open, without iCloud, or not at all. The last two
     /// mean the local copy is not following iCloud; the TV says so in Settings.

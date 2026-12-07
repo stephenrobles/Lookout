@@ -44,6 +44,15 @@ final class HomeDirectory: NSObject, HMHomeManagerDelegate {
                 HomeAccessoryEntry(id: "demo-6", name: "Living Room Lamp", room: "Living Room", home: "Home", kind: .light, isCamera: false),
                 HomeAccessoryEntry(id: "demo-7", name: "Christmas Tree", room: "Living Room", home: "Home", kind: .outlet, isCamera: false),
             ]
+            if LookoutStore.demoHasTwoHomes {
+                cameras.append(HomeAccessoryEntry(id: "demo-cam-4", name: "Dock Camera", room: "Outside", home: "Lake Cabin", kind: nil, isCamera: true))
+                accessories += [
+                    HomeAccessoryEntry(id: "demo-8", name: "Front Door", room: "Entry", home: "Lake Cabin", kind: .lock, isCamera: false),
+                    HomeAccessoryEntry(id: "demo-9", name: "Boathouse", room: "Outside", home: "Lake Cabin", kind: .garageDoor, isCamera: false),
+                    HomeAccessoryEntry(id: "demo-10", name: "Great Room", room: "Great Room", home: "Lake Cabin", kind: .temperature, isCamera: false),
+                ]
+                hasMultipleHomes = true
+            }
             isLoading = false
             return
         }

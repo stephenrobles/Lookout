@@ -5,6 +5,8 @@ import SwiftUI
 struct ClockPanel: View {
     let events: [AgendaEvent]
     let alerts: [HomeStatusItem]
+    /// Every home is on this board, so an alert says which home it is in.
+    var showsHomeNames = false
     let settings: TVSettings
 
     var body: some View {
@@ -51,9 +53,9 @@ struct ClockPanel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(alertHeadline)
                     .font(BoardTheme.rowStrong)
-                Text(alerts.map { "\($0.name) \($0.stateText.lowercased())" }.joined(separator: " · "))
+                Text(alerts.map(alertText).joined(separator: " · "))
                     .font(BoardTheme.rowSecondary)
-                    .lineLimit(1)
+                    .lineLimit(showsHomeNames ? 2 : 1)
             }
         }
         .foregroundStyle(.black)
@@ -61,6 +63,12 @@ struct ClockPanel: View {
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(BoardTheme.alert, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    /// "Front Door unlocked", or "Lake Cabin: Front Door unlocked" with several homes.
+    private func alertText(_ item: HomeStatusItem) -> String {
+        let text = "\(item.name) \(item.stateText.lowercased())"
+        return showsHomeNames && !item.home.isEmpty ? "\(item.home): \(text)" : text
     }
 
     private var alertHeadline: String {

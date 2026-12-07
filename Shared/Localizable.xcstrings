@@ -177,6 +177,16 @@
         }
       }
     },
+    "All homes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Zuhause"
+          }
+        }
+      }
+    },
     "Allow calendar access": {
       "localizations": {
         "de": {
@@ -343,6 +353,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Choose a home to show only its cameras and accessories on this Apple TV. Each Apple TV keeps its own choice, so one in another house can show that house.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle ein Zuhause, um auf diesem Apple TV nur dessen Kameras und Geräte zu zeigen. Jedes Apple TV merkt sich seine eigene Auswahl, sodass eines in einem anderen Haus dieses Haus zeigen kann."
           }
         }
       }
@@ -583,6 +603,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termine aus den auf deinem iPhone gewählten Kalendern erscheinen hier."
+          }
+        }
+      }
+    },
+    "Every Apple TV shows these choices. To show just one home on an Apple TV, open Settings in Lookout on that Apple TV and choose it under Home.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Apple TV zeigt diese Auswahl. Um auf einem Apple TV nur ein Zuhause zu zeigen, öffne dort in Lookout die Einstellungen und wähle es unter „Home“."
           }
         }
       }
@@ -1113,6 +1143,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine"
+          }
+        }
+      }
+    },
+    "None of the accessories chosen on your iPhone are in %@. Pick some there, or show every home in Settings on this Apple TV.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keines der auf dem iPhone gewählten Geräte gehört zu %@. Wähle dort welche aus oder zeige in den Einstellungen dieses Apple TV alle Zuhause."
+          }
+        }
+      }
+    },
+    "None of the cameras chosen on your iPhone are in %@. Pick some there, or show every home in Settings on this Apple TV.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine der auf dem iPhone gewählten Kameras gehört zu %@. Wähle dort welche aus oder zeige in den Einstellungen dieses Apple TV alle Zuhause."
           }
         }
       }

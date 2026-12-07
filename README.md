@@ -21,7 +21,7 @@ A status board for Apple TV, with an iPhone and iPad companion that feeds it.
 - With more than one iPhone or iPad on the account, the one that last changed a setting (or tapped Publish now) owns publishing; `publishedFromDevice` holds its name plus a short vendor-identifier tail. Automatic publishes on other devices are skipped until the owner has been silent for 36 hours.
 - That tail changes when Lookout is deleted and installed again, and when its data moves to a new phone, so the record can name a publisher that no longer exists. A device takes over at once from a name it can show was its own (`PublisherSuccession`): one it remembers publishing under, either in its keychain (which outlives the app and never leaves the device: a reinstall) or in UserDefaults (which travels in a backup: a replaced phone). It must also be the same kind of device, the old name must not have published since the new one first ran, and each name is taken over from only once, so two devices that are both in use never trade the board back and forth. Nothing is inferred from the synced record alone: a second iPhone looks exactly like a reinstalled one there, and a new phone set up without a backup still waits or needs Publish now. `PublisherMemory` holds all of this on the device; no synced field is involved.
 - A publish is only a local save; the Apple TV sees it once the CloudKit mirror has uploaded it. The background refresh task therefore stays open until an export that began after the save has ended (`CloudSyncMonitor.waitForExport`, driven by the mirror's events, 25 seconds for publish and upload together), and leaving the app while a publish or its upload is under way holds a background-time assertion for up to 20 seconds.
-- The TV keeps its own small settings in `UserDefaults`: weather location, temperature units, 12/24-hour clock, and a wallpaper override.
+- The TV keeps its own small settings in `UserDefaults`: weather location, temperature units, 12/24-hour clock, and a wallpaper override, and which HomeKit home it shows. That last one (`HomeScope`) narrows the account-wide camera and accessory choices to one home, so a TV in a second house shows that house; it is offered only when the account has more than one home.
 
 ## Demo mode
 
@@ -31,12 +31,14 @@ Both apps accept the `-LookoutDemo` launch argument. It swaps in an in-memory st
 xcrun simctl launch booted fm.beard.Lookout -LookoutDemo
 ```
 
+Add `-LookoutDemoTwoHomes` for a second sample home ("Lake Cabin"), `-LookoutScreen settings` to open the TV's settings, and `-homeChoiceID demo-cabin -homeChoiceName "Lake Cabin"` to start the TV on that home.
+
 ## Tests
 
 Two unit test bundles, written with Swift Testing and hosted by the apps. The schemes launch the host with `-LookoutDemo`, so a test run uses the in-memory store and never touches iCloud.
 
 - `LookoutTests` (scheme `Lookout`): which config record wins when there are duplicates and what a new one looks like, the all / none / some selection rules and HomeKit keys, which device publishes and when one takes over (`PublisherSuccession`), and the schema seed.
-- `LookoutTVTests` (scheme `LookoutTV`): `CloudBoardDecoder`, which turns the `CD_` records read straight from iCloud into the board, checked against records built by hand.
+- `LookoutTVTests` (scheme `LookoutTV`): `CloudBoardDecoder`, which turns the `CD_` records read straight from iCloud into the board, checked against records built by hand. `HomeScope`: which home a TV shows, what survives a rename, and that the home is applied before the iPhone's choices.
 
 ```bash
 xcodebuild test -project Lookout.xcodeproj -scheme Lookout -destination 'platform=iOS Simulator,name=iPhone 18 Pro'

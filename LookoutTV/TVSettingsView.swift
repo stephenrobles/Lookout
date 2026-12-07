@@ -7,6 +7,8 @@ import SwiftUI
 struct TVSettingsView: View {
     let snapshot: BoardSnapshot
     var source = BoardSource.store
+    /// The homes HomeKit reports on this Apple TV; the Home section appears with more than one.
+    var homes: [HomeRef] = []
     @State private var settings = TVSettings.shared
     @State private var accountStatus: CKAccountStatus?
     @State private var reader = CloudBoardReader.shared
@@ -40,6 +42,22 @@ struct TVSettingsView: View {
                         ForEach(TVSettings.ClockChoice.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.navigationLink)
+                }
+                if homes.count > 1 {
+                    Section {
+                        Picker("Show", selection: Binding(
+                            get: { settings.activeHome(among: homes)?.id ?? HomeScope.allHomes },
+                            set: { id in settings.chooseHome(homes.first { $0.id == id }) }
+                        )) {
+                            Text("All homes").tag(HomeScope.allHomes)
+                            ForEach(homes) { Text($0.name).tag($0.id) }
+                        }
+                        .pickerStyle(.navigationLink)
+                    } header: {
+                        Text("Home")
+                    } footer: {
+                        Text("Choose a home to show only its cameras and accessories on this Apple TV. Each Apple TV keeps its own choice, so one in another house can show that house.")
+                    }
                 }
                 Section {
                     Picker("Wallpaper", selection: $settings.wallpaperChoice) {
