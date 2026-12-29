@@ -5,6 +5,11 @@ struct AgendaPanel: View {
     let events: [AgendaEvent]
     let settings: TVSettings
     let hasConfig: Bool
+    /// When the iPhone last read the calendars and published them.
+    var lastPublishedAt: Date? = nil
+    /// Nothing sits to the right of the agenda, so its header ends under the
+    /// settings button in the board's corner and has to make room for it.
+    var isUnderSettingsButton = false
 
     private struct Day: Identifiable {
         let id: Date
@@ -16,12 +21,14 @@ struct AgendaPanel: View {
         TimelineView(.everyMinute) { timeline in
             let now = timeline.date
             BoardCard(title: String(localized: "Agenda"), symbolName: "calendar") {
-                HStack(spacing: 8) {
-                    Circle().fill(Color.accentColor).frame(width: 10, height: 10)
-                    Text(settings.timeText(now))
+                if let text = Self.updatedText(lastPublishedAt, now: now) {
+                    Text(text)
                         .font(BoardTheme.label)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.trailing, isUnderSettingsButton ? 24 : 0)
                 }
             } content: {
                 let days = groupedDays(now)
@@ -51,6 +58,19 @@ struct AgendaPanel: View {
                 }
             }
         }
+    }
+
+    /// "Calendar updated 10 min ago", or nil before the first publish. The
+    /// two devices' clocks can differ by a few seconds, so a time slightly
+    /// ahead of this one counts as just now.
+    nonisolated static func updatedText(_ published: Date?, now: Date, locale: Locale = .current) -> String? {
+        guard let published else { return nil }
+        guard now.timeIntervalSince(published) >= 60 else { return String(localized: "Calendar updated just now") }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        formatter.unitsStyle = .short
+        let age = formatter.localizedString(for: published, relativeTo: now)
+        return String(localized: "Calendar updated \(age)")
     }
 
     private var emptyState: some View {

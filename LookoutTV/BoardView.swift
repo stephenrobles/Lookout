@@ -109,7 +109,9 @@ struct BoardView: View {
                 .focusSection()
 
                 VStack(spacing: BoardTheme.gutter) {
-                    AgendaPanel(events: events, settings: settings, hasConfig: snapshot.hasConfig)
+                    AgendaPanel(events: events, settings: settings, hasConfig: snapshot.hasConfig,
+                                lastPublishedAt: snapshot.lastPublishedAt,
+                                isUnderSettingsButton: snapshot.rightColumn.isEmpty)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     if snapshot.showsReminderStrip {
                         RemindersPanel(reminders: reminders, limit: snapshot.maxReminders,
