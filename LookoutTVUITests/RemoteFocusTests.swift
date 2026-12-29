@@ -10,12 +10,15 @@ import XCTest
 final class RemoteFocusTests: XCTestCase {
     private let remote = XCUIRemote.shared
 
-    private func launch(cameras: Int, homeDelay: Double = 0) -> XCUIApplication {
+    private func launch(cameras: Int, homeDelay: Double = 0, idleDelay: Double = 0) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-LookoutDemo", "-LookoutDemoCameras", "\(cameras)"]
         if homeDelay > 0 {
             app.launchArguments += ["-LookoutDemoHomeDelay", "\(homeDelay)"]
+        }
+        if idleDelay > 0 {
+            app.launchArguments += ["-LookoutDemoIdleDelay", "\(idleDelay)"]
         }
         app.launch()
         XCTAssertTrue(settings(in: app).waitForExistence(timeout: 20), "the board did not appear")
@@ -129,6 +132,80 @@ final class RemoteFocusTests: XCTestCase {
         remote.press(.select)
         XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 5), "Select did not open settings")
         remote.press(.menu)
+        XCTAssertEqual(waitForFocus(in: app) { $0 == "settings" }, "settings", "focus was lost after closing settings")
+    }
+
+    // MARK: Left alone
+
+    /// Once the controls have faded, the first press only brings them back.
+    /// They have to keep focus while faded, or that press would go nowhere.
+    func testAfterAnIdleSpellTheFirstPressOnlyBringsTheSettingsButtonBack() {
+        let app = launch(cameras: 0, idleDelay: 3)
+        XCTAssertEqual(waitForFocus(in: app) { $0 == "settings" }, "settings")
+        sleep(5)
+        remote.press(.select)
+        XCTAssertFalse(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 1.5), "the waking press opened settings")
+        remote.press(.select)
+        XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 5), "the second press did not open settings")
+    }
+
+    func testAfterAnIdleSpellTheFirstPressDoesNotOpenTheCamera() {
+        let app = launch(cameras: 2, idleDelay: 3)
+        guard let tile = waitForFocus(in: app, where: isCamera), isCamera(tile) else {
+            return XCTFail("no camera had focus at launch")
+        }
+        sleep(5)
+        remote.press(.select)
+        XCTAssertFalse(app.otherElements["live-camera"].waitForExistence(timeout: 1.5), "the waking press opened the camera")
+        XCTAssertEqual(focused(in: app), tile, "focus moved while the controls were hidden")
+        remote.press(.select)
+        XCTAssertTrue(app.otherElements["live-camera"].waitForExistence(timeout: 5), "the second press did not open the camera")
+    }
+
+    // MARK: Left alone in Settings or a camera
+
+    /// The countdown belongs to the board. Time spent in Settings must not
+    /// fade the controls behind it or cost a press on the way back.
+    func testTimeSpentInSettingsDoesNotCostAPressOnTheBoard() {
+        let app = launch(cameras: 0, idleDelay: 3)
+        openSettingsWaitAndGoBack(in: app)
+        remote.press(.select)
+        XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 2), "one press did not open settings again")
+    }
+
+    func testTimeSpentInACameraDoesNotCostAPressOnTheBoard() {
+        let app = launch(cameras: 2, idleDelay: 3)
+        guard let tile = waitForFocus(in: app, where: isCamera), isCamera(tile) else {
+            return XCTFail("no camera had focus at launch")
+        }
+        remote.press(.select)
+        XCTAssertTrue(app.otherElements["live-camera"].waitForExistence(timeout: 5), "Select did not open the camera")
+        sleep(5)
+        remote.press(.menu)
+        XCTAssertTrue(app.otherElements["live-camera"].waitForNonExistence(timeout: 2), "Back did not close the camera")
+        XCTAssertEqual(waitForFocus(in: app) { $0 == tile }, tile, "focus did not come back to the camera")
+        remote.press(.select)
+        XCTAssertTrue(app.otherElements["live-camera"].waitForExistence(timeout: 2), "one press did not open the camera again")
+    }
+
+    /// Back on the board, the countdown starts again from the beginning.
+    func testTheControlsStillFadeAfterComingBackFromSettings() {
+        let app = launch(cameras: 0, idleDelay: 3)
+        openSettingsWaitAndGoBack(in: app)
+        sleep(5)
+        remote.press(.select)
+        XCTAssertFalse(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 1.5), "the waking press opened settings")
+        remote.press(.select)
+        XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 5), "the second press did not open settings")
+    }
+
+    private func openSettingsWaitAndGoBack(in app: XCUIApplication) {
+        XCTAssertEqual(waitForFocus(in: app) { $0 == "settings" }, "settings")
+        remote.press(.select)
+        XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForExistence(timeout: 5), "Select did not open settings")
+        sleep(5)
+        remote.press(.menu)
+        XCTAssertTrue(app.staticTexts["Lookout Settings"].waitForNonExistence(timeout: 2), "Back did not close settings")
         XCTAssertEqual(waitForFocus(in: app) { $0 == "settings" }, "settings", "focus was lost after closing settings")
     }
 

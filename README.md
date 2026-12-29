@@ -33,7 +33,7 @@ xcrun simctl launch booted fm.beard.Lookout -LookoutDemo
 
 Add `-LookoutDemoTwoHomes` for a second sample home ("Lake Cabin"), `-LookoutScreen settings` to open the TV's settings, and `-homeChoiceID demo-cabin -homeChoiceName "Lake Cabin"` to start the TV on that home.
 
-On the TV, `-LookoutDemoCameras 2` sets how many sample cameras there are (0 to 5), and `-LookoutDemoHomeDelay 4` makes the sample home answer that many seconds after the board appears. A real launch looks like the second: the board is up before HomeKit answers, so focus starts on the settings button and has to be able to get to the tiles from there.
+On the TV, `-LookoutDemoCameras 2` sets how many sample cameras there are (0 to 5), and `-LookoutDemoHomeDelay 4` makes the sample home answer that many seconds after the board appears. A real launch looks like the second: the board is up before HomeKit answers, so focus starts on the settings button and has to be able to get to the tiles from there. `-LookoutDemoIdleDelay 5` fades the settings button and the camera focus ring after that many seconds instead of a minute. The countdown only runs while the board is the top screen, and starts again after Settings, a live camera or sleep.
 
 ## Tests
 
@@ -41,7 +41,7 @@ Two unit test bundles, written with Swift Testing and hosted by the apps, and on
 
 - `LookoutTests` (scheme `Lookout`): which config record wins when there are duplicates and what a new one looks like, the all / none / some selection rules and HomeKit keys, which device publishes and when one takes over (`PublisherSuccession`), and the schema seed.
 - `LookoutTVTests` (scheme `LookoutTV`): `CloudBoardDecoder`, which turns the `CD_` records read straight from iCloud into the board, checked against records built by hand. `HomeScope`: which home a TV shows, what survives a rename, and that the home is applied before the iPhone's choices.
-- `LookoutTVUITests` (scheme `LookoutTV`, XCTest): presses the remote on the board with 0 to 4 cameras, both there at launch and arriving late, and checks that the settings button and every camera tile can be reached from each other and that focus comes back after closing a camera or Settings. The board has so few focusable things that their positions decide whether the remote works at all; `focusSection()` on the two side columns and on the strip holding the settings button is what makes it independent of layout. These take about a minute and a half.
+- `LookoutTVUITests` (scheme `LookoutTV`, XCTest): presses the remote on the board with 0 to 4 cameras, both there at launch and arriving late, and checks that the settings button and every camera tile can be reached from each other and that focus comes back after closing a camera or Settings. After an idle spell, the first Select must only bring the faded controls back (`RemoteActivity`); time spent in Settings or a live camera must not count as idle or cost a press on the way back. The board has so few focusable things that their positions decide whether the remote works at all; `focusSection()` on the two side columns and on the strip holding the settings button is what makes it independent of layout. These take about three minutes.
 
 ```bash
 xcodebuild test -project Lookout.xcodeproj -scheme Lookout -destination 'platform=iOS Simulator,name=iPhone 18 Pro'

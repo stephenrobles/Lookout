@@ -49,6 +49,7 @@ struct BoardView: View {
     @State private var weather = WeatherModel()
     @State private var home = HomeMonitor()
     @State private var showSettings = false
+    @State private var activity = RemoteActivity()
     @State private var liveCamera: CameraEntry?
     @State private var reader = CloudBoardReader.shared
     @State private var remembered = RememberedBoard.load()
@@ -60,6 +61,12 @@ struct BoardView: View {
     /// How long the store may stay behind iCloud before it is thrown away
     /// at the next launch. Longer than one poll, so a slow import passes.
     private static let storeGrace: Duration = .seconds(360)
+
+    /// Nothing covers the board and the app is in use. The controls only
+    /// fade while this is true.
+    private var isBoardOnTop: Bool {
+        !showSettings && liveCamera == nil && scenePhase == .active
+    }
 
     private var storeSnapshot: BoardSnapshot {
         BoardSnapshot(config: BoardConfig.ranked(configs).first)
@@ -141,7 +148,7 @@ struct BoardView: View {
             HStack {
                 Spacer(minLength: 0)
                 Button {
-                    showSettings = true
+                    if !activity.pressOnlyWoke { showSettings = true }
                 } label: {
                     Image(systemName: "gearshape.fill")
                 }
@@ -153,6 +160,12 @@ struct BoardView: View {
             .frame(maxWidth: .infinity)
             .focusSection()
         }
+        .environment(\.controlsHidden, activity.controlsHidden)
+        .background(RemoteActivityObserver(activity: activity))
+        .task(id: isBoardOnTop ? activity.lastUse : nil) {
+            if isBoardOnTop { await activity.hideWhenIdle() }
+        }
+        .onChange(of: isBoardOnTop) { activity.reset() }
         .task(id: settings.locationKey) {
             await weather.run(latitude: settings.latitude, longitude: settings.longitude)
         }
@@ -177,7 +190,9 @@ struct BoardView: View {
         .task { await reader.run() }
         .onChange(of: scenePhase) { _, phase in
             // Back from sleep or the screen saver: do not wait for the next poll.
-            if phase == .active { Task { await reader.refresh() } }
+            if phase == .active {
+                Task { await reader.refresh() }
+            }
         }
         .task(id: snapshot.withoutPhoto) {
             if board.source == .store || board.source == .direct {
@@ -218,7 +233,7 @@ struct BoardView: View {
                          chosenElsewhere: cameras.isEmpty && !camerasInScope.isEmpty ? activeHome?.name : nil,
                          showsHomeNames: showsHomeNames,
                          sharesColumn: snapshot.rightColumn.count > 2) { camera in
-                liveCamera = camera
+                if !activity.pressOnlyWoke { liveCamera = camera }
             }
             // Tiles keep their shape by shrinking, so next to panels that
             // take all the height they can get the card would be squeezed

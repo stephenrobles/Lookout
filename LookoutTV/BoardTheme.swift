@@ -119,6 +119,7 @@ struct GlassIconButtonStyle: ButtonStyle {
 private struct GlassIconButtonLabel: View {
     let configuration: ButtonStyle.Configuration
     @Environment(\.isFocused) private var isFocused
+    @Environment(\.controlsHidden) private var controlsHidden
 
     var body: some View {
         configuration.label
@@ -130,6 +131,8 @@ private struct GlassIconButtonLabel: View {
             .scaleEffect(isFocused ? 1.12 : 1)
             .opacity(configuration.isPressed ? 0.7 : (isFocused ? 1 : 0.55))
             .animation(.easeOut(duration: 0.18), value: isFocused)
+            .opacity(controlsHidden ? 0 : 1)
+            .animation(.easeOut(duration: controlsHidden ? 1 : 0.18), value: controlsHidden)
     }
 }
 

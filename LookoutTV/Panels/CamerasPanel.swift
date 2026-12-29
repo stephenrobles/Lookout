@@ -86,17 +86,20 @@ struct CameraTileButtonStyle: ButtonStyle {
 private struct CameraTileButtonLabel: View {
     let configuration: ButtonStyle.Configuration
     @Environment(\.isFocused) private var isFocused
+    @Environment(\.controlsHidden) private var controlsHidden
+
+    private var showsFocus: Bool { isFocused && !controlsHidden }
 
     var body: some View {
         configuration.label
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(.white, lineWidth: isFocused ? 4 : 0)
+                    .strokeBorder(.white, lineWidth: showsFocus ? 4 : 0)
             }
-            .scaleEffect(isFocused ? 1.04 : 1)
-            .shadow(color: .black.opacity(isFocused ? 0.5 : 0), radius: 18, y: 10)
+            .scaleEffect(showsFocus ? 1.04 : 1)
+            .shadow(color: .black.opacity(showsFocus ? 0.5 : 0), radius: 18, y: 10)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.easeOut(duration: 0.18), value: isFocused)
+            .animation(.easeOut(duration: controlsHidden ? 1 : 0.18), value: showsFocus)
     }
 }
 
