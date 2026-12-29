@@ -63,7 +63,7 @@ final class CloudBoardReader {
                      "daysAhead", "enabledPanelsRaw", "panelOrderRaw", "wallpaperPresetRaw", "wallpaperUsesPhoto",
                      "wallpaperDim", "wallpaperBlur", "selectedCameraIDsRaw", "selectedAccessoryIDsRaw",
                      "selectedReminderListIDsRaw", "maxReminders", "showHomeAlerts", "lastPublishedAt",
-                     "publishedFromDevice",
+                     "publishedFromDevice", "weatherItemsRaw",
                      "occurrenceKey", "title", "startDate", "endDate", "isAllDay", "location", "calendarTitle",
                      "colorHex",
                      "reminderIdentifier", "dueDate", "hasTime", "listTitle", "priority", "isFlagged"]
@@ -281,6 +281,7 @@ enum CloudBoardDecoder {
         if let value = string(record, "selectedReminderListIDsRaw") { config.selectedReminderListIDsRaw = value }
         if let value = int(record, "maxReminders") { config.maxReminders = value }
         if let value = bool(record, "showHomeAlerts") { config.showHomeAlerts = value }
+        if let value = string(record, "weatherItemsRaw") { config.weatherItemsRaw = value }
         config.lastPublishedAt = date(record, "lastPublishedAt")
         if let value = string(record, "publishedFromDevice") { config.publishedFromDevice = value }
         if let value = date(record, "updatedAt") { config.updatedAt = value }

@@ -294,6 +294,13 @@ private struct SettingsList: View {
             } label: {
                 LabeledContent("Panels", value: panelSummary)
             }
+            if config.isEnabled(.weather) {
+                NavigationLink {
+                    WeatherItemsView(config: config)
+                } label: {
+                    LabeledContent("Weather", value: weatherSummary)
+                }
+            }
         } header: {
             Text("Layout")
         } footer: {
@@ -306,6 +313,12 @@ private struct SettingsList: View {
         if on.count == PanelKind.allCases.count { return String(localized: "All") }
         if on.isEmpty { return String(localized: "None") }
         return on.map(\.title).joined(separator: ", ")
+    }
+
+    private var weatherSummary: String {
+        let count = config.weatherItems.count
+        if count == 0 { return String(localized: "None") }
+        return String(localized: "\(count) of \(WeatherItem.allCases.count)")
     }
 
     // MARK: Wallpaper

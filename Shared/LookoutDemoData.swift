@@ -17,6 +17,12 @@ nonisolated enum LookoutDemoData {
         config.lastPublishedAt = .now.addingTimeInterval(-180)
         config.publishedFromDevice = "Stephen's iPhone"
         config.updatedAt = .now
+        // `-LookoutDemoWeatherItems uv,rainChance`: the TV cannot get a choice
+        // from the iPhone in demo mode.
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "-LookoutDemoWeatherItems"), i + 1 < args.count {
+            config.weatherItemsRaw = args[i + 1]
+        }
         context.insert(config)
 
         struct Sample { let title: String; let start: Date; let end: Date; let allDay: Bool; let location: String; let cal: String; let hex: String }

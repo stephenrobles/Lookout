@@ -43,6 +43,7 @@ struct CloudBoardDecoderTests {
             "selectedReminderListIDsRaw": "sections,groceries" as NSString,
             "maxReminders": 9 as NSNumber,
             "showHomeAlerts": 0 as NSNumber,
+            "weatherItemsRaw": "uv,sunset" as NSString,
             "lastPublishedAt": published as NSDate,
             "publishedFromDevice": "iPhone 3F2A" as NSString,
             "updatedAt": edited as NSDate,
@@ -61,6 +62,7 @@ struct CloudBoardDecoderTests {
         #expect(snapshot.reminderSections)
         #expect(snapshot.maxReminders == 9)
         #expect(!snapshot.showHomeAlerts)
+        #expect(snapshot.weatherItems == [.uv, .sunset])
         #expect(snapshot.lastPublishedAt == published)
         #expect(snapshot.publishedFromDevice == "iPhone 3F2A")
         #expect(snapshot.updatedAt == edited)
@@ -73,6 +75,7 @@ struct CloudBoardDecoderTests {
         let defaults = BoardSnapshot(config: BoardConfig())
         #expect(snapshot == defaults)
         #expect(snapshot.lastPublishedAt == nil)
+        #expect(snapshot.weatherItems == nil)
         #expect(SourceSelection.isAll(snapshot.selectedCameraIDs))
     }
 

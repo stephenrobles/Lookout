@@ -111,6 +111,62 @@ struct BoardConfigTests {
         #expect(BoardConfig.normalizedOrder([]) == PanelKind.rightColumn)
     }
 
+    // MARK: Weather items
+
+    @Test func aBoardWithoutWeatherItemsShowsTheOriginalFive() {
+        let config = BoardConfig()
+        #expect(config.weatherItemsRaw.isEmpty)
+        #expect(config.weatherItems == [.feelsLike, .humidity, .wind, .sunrise, .sunset])
+        #expect(BoardSnapshot(config: config).weatherItems == nil)
+    }
+
+    @Test func weatherItemsKeepTheirOrderAndStopAtFive() {
+        let config = BoardConfig()
+        config.weatherItems = [.sunset, .uv, .sunset, .rainChance]
+        #expect(config.weatherItems == [.sunset, .uv, .rainChance])
+        #expect(BoardSnapshot(config: config).weatherItems == [.sunset, .uv, .rainChance])
+        #expect(config.updatedAt > .distantPast)
+
+        config.weatherItems = WeatherItem.allCases
+        #expect(config.weatherItems == Array(WeatherItem.allCases.prefix(5)))
+    }
+
+    @Test func noWeatherItemsIsNotTheSameAsNeverChosen() {
+        let config = BoardConfig()
+        config.weatherItems = []
+        #expect(config.weatherItemsRaw == SourceSelection.noneMarker)
+        #expect(config.weatherItems.isEmpty)
+        #expect(BoardSnapshot(config: config).weatherItems == [])
+
+        // Back to the original five in their order is the same as untouched.
+        config.weatherItems = WeatherItem.standard
+        #expect(config.weatherItemsRaw.isEmpty)
+    }
+
+    @Test func weatherItemsThisVersionDoesNotKnowAreSkipped() {
+        let config = BoardConfig()
+        config.weatherItemsRaw = "moonPhase,uv"
+        #expect(config.weatherItems == [.uv])
+        config.weatherItemsRaw = "moonPhase"
+        #expect(config.weatherItems == WeatherItem.standard)
+    }
+
+    /// The TV remembers its last board as JSON; one saved by an earlier
+    /// version has no weather items and must still load.
+    @Test func aSnapshotSavedBeforeWeatherItemsStillLoads() throws {
+        let config = BoardConfig()
+        config.selectedCameraIDs = ["Home|Porch"]
+        config.weatherItems = [.uv]
+        let encoded = try JSONEncoder().encode(BoardSnapshot(config: config))
+        #expect(try JSONDecoder().decode(BoardSnapshot.self, from: encoded).weatherItems == [.uv])
+
+        var saved = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        saved["weatherItems"] = nil
+        let old = try JSONDecoder().decode(BoardSnapshot.self, from: JSONSerialization.data(withJSONObject: saved))
+        #expect(old.weatherItems == nil)
+        #expect(old.selectedCameraIDs == ["Home|Porch"])
+    }
+
     // MARK: Snapshot
 
     @Test func theRememberedSnapshotLeavesThePhotoOut() throws {

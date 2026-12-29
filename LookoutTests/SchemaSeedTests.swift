@@ -38,7 +38,8 @@ struct SchemaSeedTests {
         #expect(config.lastPublishedAt != nil)
         #expect(!config.publishedFromDevice.isEmpty)
         for raw in [config.selectedCalendarIDsRaw, config.selectedReminderListIDsRaw,
-                    config.selectedCameraIDsRaw, config.selectedAccessoryIDsRaw] {
+                    config.selectedCameraIDsRaw, config.selectedAccessoryIDsRaw,
+                    config.weatherItemsRaw] {
             #expect(!raw.isEmpty)
         }
 
@@ -69,6 +70,7 @@ struct SchemaSeedTests {
         #expect(SourceSelection.isAll(config.selectedCameraIDs))
         #expect(SourceSelection.isAll(config.selectedAccessoryIDs))
         #expect(SourceSelection.isAll(config.selectedReminderListIDs))
+        #expect(config.weatherItemsRaw.isEmpty)
     }
 
     @Test func cleaningUpLeavesARealBoardAlone() throws {

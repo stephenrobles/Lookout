@@ -317,6 +317,16 @@
         }
       }
     },
+    "Chance of rain": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regenwahrscheinlichkeit"
+          }
+        }
+      }
+    },
     "Change photo": {
       "localizations": {
         "de": {
@@ -637,6 +647,16 @@
         }
       }
     },
+    "Feels like": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefühlte Temperatur"
+          }
+        }
+      }
+    },
     "Follow iPhone": {
       "localizations": {
         "de": {
@@ -733,6 +753,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der HomeKit-Zugriff ist deaktiviert. Aktiviere ihn unter Einstellungen › Datenschutz & Sicherheit › HomeKit, um Kameras und Geräte auszuwählen."
+          }
+        }
+      }
+    },
+    "Humidity": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luftfeuchte"
           }
         }
       }
@@ -963,6 +993,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mitternacht"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere"
           }
         }
       }
@@ -1397,6 +1437,16 @@
         }
       }
     },
+    "Rain %lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regen %lld %%"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "de": {
@@ -1577,6 +1627,26 @@
         }
       }
     },
+    "Sunrise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnenaufgang"
+          }
+        }
+      }
+    },
+    "Sunset": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnenuntergang"
+          }
+        }
+      }
+    },
     "Switch": {
       "localizations": {
         "de": {
@@ -1747,6 +1817,26 @@
         }
       }
     },
+    "UV %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV %lld"
+          }
+        }
+      }
+    },
+    "UV index": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UV-Index"
+          }
+        }
+      }
+    },
     "Unknown": {
       "localizations": {
         "de": {
@@ -1773,6 +1863,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ohne Titel"
+          }
+        }
+      }
+    },
+    "Up to five. The first two sit beside the temperature, the others below it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis zu fünf. Die ersten beiden stehen neben der Temperatur, die übrigen darunter."
           }
         }
       }
@@ -1873,6 +1973,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fenster"
+          }
+        }
+      }
+    },
+    "Wind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
           }
         }
       }

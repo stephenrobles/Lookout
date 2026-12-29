@@ -42,6 +42,45 @@ nonisolated enum PanelKind: String, CaseIterable, Codable, Identifiable, Sendabl
     static let rightColumn: [PanelKind] = [.cameras, .home, .reminders]
 }
 
+// MARK: - Weather items
+
+/// The values the weather panel can show next to the temperature, chosen and
+/// ordered on the iPhone. The hourly and daily rows are always there.
+nonisolated enum WeatherItem: String, CaseIterable, Codable, Identifiable, Sendable {
+    case uv, feelsLike, humidity, wind, rainChance, sunrise, sunset
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .uv: String(localized: "UV index")
+        case .feelsLike: String(localized: "Feels like")
+        case .humidity: String(localized: "Humidity")
+        case .wind: String(localized: "Wind")
+        case .rainChance: String(localized: "Chance of rain")
+        case .sunrise: String(localized: "Sunrise")
+        case .sunset: String(localized: "Sunset")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .uv: "sun.max"
+        case .feelsLike: "thermometer.medium"
+        case .humidity: "humidity"
+        case .wind: "wind"
+        case .rainChance: "umbrella"
+        case .sunrise: "sunrise"
+        case .sunset: "sunset"
+        }
+    }
+
+    /// What the panel showed before this could be chosen.
+    static let standard: [WeatherItem] = [.feelsLike, .humidity, .wind, .sunrise, .sunset]
+    /// As many as fit beside and below the temperature.
+    static let limit = 5
+}
+
 // MARK: - Wallpaper presets
 
 /// Built-in gradient wallpapers. Available on both devices; a photo picked on
@@ -106,6 +145,9 @@ final class BoardConfig {
     /// The orange banner under the clock for unlocked doors and open garages.
     /// Independent of the Home panel, so either can be shown without the other.
     var showHomeAlerts: Bool = true
+    /// Ordered `WeatherItem`s. Empty means `WeatherItem.standard`, and
+    /// `SourceSelection.noneMarker` means none.
+    var weatherItemsRaw: String = ""
 
     var lastPublishedAt: Date? = nil
     var publishedFromDevice: String = ""
@@ -257,6 +299,32 @@ extension BoardConfig {
         set { selectedAccessoryIDsRaw = Self.join(newValue); touch() }
     }
 
+    /// Up to `WeatherItem.limit` items in display order.
+    var weatherItems: [WeatherItem] {
+        get {
+            let raw = Self.split(weatherItemsRaw)
+            if SourceSelection.isNone(raw) { return [] }
+            let items = Self.normalizedItems(raw.compactMap(WeatherItem.init(rawValue:)))
+            // Nothing readable: empty, or written by a version with other items.
+            return items.isEmpty ? WeatherItem.standard : items
+        }
+        set {
+            let items = Self.normalizedItems(newValue)
+            if items.isEmpty {
+                weatherItemsRaw = SourceSelection.noneMarker
+            } else {
+                weatherItemsRaw = items == WeatherItem.standard ? "" : Self.join(items.map(\.rawValue))
+            }
+            touch()
+        }
+    }
+
+    nonisolated static func normalizedItems(_ items: [WeatherItem]) -> [WeatherItem] {
+        var seen: [WeatherItem] = []
+        for item in items where !seen.contains(item) { seen.append(item) }
+        return Array(seen.prefix(WeatherItem.limit))
+    }
+
     func touch() { updatedAt = .now }
 
     func isEnabled(_ kind: PanelKind) -> Bool { enabledPanels.contains(kind) }
@@ -363,6 +431,9 @@ nonisolated struct BoardSnapshot: Sendable, Equatable, Codable {
     var maxReminders = 6
     var reminderSections = false
     var showHomeAlerts = true
+    /// Nil is `WeatherItem.standard`. Optional because the TV also reads
+    /// boards it saved before this existed.
+    var weatherItems: [WeatherItem]? = nil
     var lastPublishedAt: Date? = nil
     var publishedFromDevice = ""
     var updatedAt = Date.distantPast
@@ -372,7 +443,7 @@ nonisolated struct BoardSnapshot: Sendable, Equatable, Codable {
     /// keeps of the last board it showed leaves it out.
     private enum CodingKeys: String, CodingKey {
         case enabledPanels, panelOrder, wallpaperPreset, wallpaperUsesPhoto, wallpaperDim, wallpaperBlur
-        case selectedCameraIDs, selectedAccessoryIDs, maxReminders, reminderSections, showHomeAlerts
+        case selectedCameraIDs, selectedAccessoryIDs, maxReminders, reminderSections, showHomeAlerts, weatherItems
         case lastPublishedAt, publishedFromDevice, updatedAt, hasConfig
     }
 
@@ -404,6 +475,7 @@ nonisolated struct BoardSnapshot: Sendable, Equatable, Codable {
         maxReminders = config.maxReminders
         reminderSections = config.showsReminderSections
         showHomeAlerts = config.showHomeAlerts
+        weatherItems = config.weatherItemsRaw.isEmpty ? nil : config.weatherItems
         lastPublishedAt = config.lastPublishedAt
         publishedFromDevice = config.publishedFromDevice
         updatedAt = config.updatedAt

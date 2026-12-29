@@ -99,7 +99,8 @@ struct BoardView: View {
                                showsHomeNames: showsHomeNames,
                                settings: settings)
                     if snapshot.isEnabled(.weather) {
-                        WeatherPanel(weather: weather, settings: settings) { showSettings = true }
+                        WeatherPanel(weather: weather, settings: settings,
+                                     items: snapshot.weatherItems ?? WeatherItem.standard) { showSettings = true }
                             .frame(maxHeight: .infinity, alignment: .top)
                     } else {
                         Spacer(minLength: 0)
