@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Publish now with ${applicationName}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt mit ${applicationName} veröffentlichen"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

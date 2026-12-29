@@ -147,6 +147,16 @@
         }
       }
     },
+    "Add another automation and choose Time of Day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge eine weitere Automation hinzu und wähle „Tageszeit“."
+          }
+        }
+      }
+    },
     "Agenda": {
       "localizations": {
         "de": {
@@ -233,6 +243,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatisch"
+          }
+        }
+      }
+    },
+    "Automations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automationen"
+          }
+        }
+      }
+    },
+    "Automations in the Shortcuts app can publish your calendars and reminders without opening Lookout.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automationen in der App „Kurzbefehle“ können deine Kalender und Erinnerungen veröffentlichen, ohne dass du Lookout öffnest."
           }
         }
       }
@@ -353,6 +383,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Choose App, then select Calendar, Is Closed and Run Immediately.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle „App“ und dann „Kalender“, „geschlossen wird“ und „Sofort ausführen“."
           }
         }
       }
@@ -587,6 +627,16 @@
         }
       }
     },
+    "Each Time of Day automation runs once a day, so covering the whole day takes eight. After a restart, automations wait until this device has been unlocked once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Automation mit „Tageszeit“ läuft einmal am Tag, für den ganzen Tag brauchst du also acht. Nach einem Neustart warten Automationen, bis dieses Gerät einmal entsperrt wurde."
+          }
+        }
+      }
+    },
     "Ember": {
       "localizations": {
         "de": {
@@ -603,6 +653,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termine aus den auf deinem iPhone gewählten Kalendern erscheinen hier."
+          }
+        }
+      }
+    },
+    "Every 3 hours": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle 3 Stunden"
           }
         }
       }
@@ -743,6 +803,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Luftfeuchte %lld %%"
+          }
+        }
+      }
+    },
+    "In Shortcuts, open the Automation tab and add a new automation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in „Kurzbefehle“ den Tab „Automation“ und füge eine neue Automation hinzu."
+          }
+        }
+      }
+    },
+    "In Shortcuts, tap + to create a shortcut. If you are asked to describe it, tap Edit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe in „Kurzbefehle“ auf „+“, um einen Kurzbefehl zu erstellen. Wenn du ihn beschreiben sollst, tippe auf „Bearbeiten“."
           }
         }
       }
@@ -933,6 +1013,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lookout-Einstellungen"
+          }
+        }
+      }
+    },
+    "Lookout could not publish. Open the app to see why.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lookout konnte nicht veröffentlichen. Öffne die App, um den Grund zu sehen."
           }
         }
       }
@@ -1367,6 +1457,26 @@
         }
       }
     },
+    "Publish when you close the Calendar app and every 3 hours, without opening Lookout.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veröffentlicht, wenn du die App „Kalender“ schließt, und alle 3 Stunden, ohne dass du Lookout öffnest."
+          }
+        }
+      }
+    },
+    "Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app. If Notify is on for an automation, make sure Confirm Before Run is off. In the shortcut’s info, under Privacy, make sure Allow Running When Locked is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veröffentlicht, wenn du die App „Kalender“ schließt, und alle 3 Stunden, ohne dass du Lookout öffnest. Füge den Kurzbefehl hinzu und schalte dann seine Automation in der App „Kurzbefehle“ ein. Wenn bei einer Automation „Benachrichtigen“ eingeschaltet ist, muss „Vor dem Ausführen bestätigen“ ausgeschaltet sein. In den Infos des Kurzbefehls muss unter „Datenschutz“ die Option „Ausführung im Sperrzustand erlauben“ eingeschaltet sein."
+          }
+        }
+      }
+    },
     "Published %@": {
       "localizations": {
         "de": {
@@ -1447,6 +1557,16 @@
         }
       }
     },
+    "Repeat for each time, three hours apart.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederhole das für jede Uhrzeit, jeweils im Abstand von drei Stunden."
+          }
+        }
+      }
+    },
     "Restricted": {
       "localizations": {
         "de": {
@@ -1473,6 +1593,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reihenfolge der rechten Spalte"
+          }
+        }
+      }
+    },
+    "Search for Publish now and add it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach „Jetzt veröffentlichen“ und füge die Aktion hinzu."
+          }
+        }
+      }
+    },
+    "Sends your latest calendar events and reminders to the Apple TV board.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet deine aktuellen Kalenderereignisse und Erinnerungen an das Apple TV-Board."
+          }
+        }
+      }
+    },
+    "Set a time, then select Daily and Run Immediately.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stelle eine Uhrzeit ein und wähle dann „Täglich“ und „Sofort ausführen“."
           }
         }
       }
@@ -1593,6 +1743,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Synchronisierung"
+          }
+        }
+      }
+    },
+    "Tap Automation, choose App and set it to run when Calendar is closed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf „Automation“, wähle „App“ und stelle ein, dass er beim Schließen von „Kalender“ ausgeführt wird."
+          }
+        }
+      }
+    },
+    "Tap Next, then choose Lookout and Publish now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf „Weiter“ und wähle dann „Lookout“ und „Jetzt veröffentlichen“."
+          }
+        }
+      }
+    },
+    "Tap Search, then Automation, and choose Time of Day. Set a time and repeat for each one, three hours apart.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf „Suchen“ und „Automation“ und wähle „Tageszeit“. Stelle eine Uhrzeit ein und wiederhole das für jede weitere, jeweils im Abstand von drei Stunden."
+          }
+        }
+      }
+    },
+    "Tap the arrow on each automation. If Notify is on, make sure Confirm Before Run is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe bei jeder Automation auf den Pfeil. Wenn „Benachrichtigen“ eingeschaltet ist, muss „Vor dem Ausführen bestätigen“ ausgeschaltet sein."
+          }
+        }
+      }
+    },
+    "Tap the info button, then Privacy, and make sure Allow Running When Locked is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf die Infotaste und dann auf „Datenschutz“. „Ausführung im Sperrzustand erlauben“ muss eingeschaltet sein."
           }
         }
       }
@@ -1863,6 +2063,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wetter nicht verfügbar"
+          }
+        }
+      }
+    },
+    "When you close Calendar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Schließen von „Kalender“"
+          }
+        }
+      }
+    },
+    "When you close Calendar and every 3 hours": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Schließen von „Kalender“ und alle 3 Stunden"
           }
         }
       }

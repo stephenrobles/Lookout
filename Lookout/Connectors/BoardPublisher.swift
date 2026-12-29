@@ -33,6 +33,9 @@ final class BoardPublisher {
     /// When a publish last saved something for iCloud to upload.
     @ObservationIgnored private(set) var lastSavedAt: Date?
 
+    /// When EventKit last said something changed.
+    @ObservationIgnored private var lastStoreChange = Date.distantPast
+
     private var changeObserver: NSObjectProtocol?
     private var pending: Task<Void, Never>?
     @ObservationIgnored private var pendingCount = 0
@@ -68,7 +71,10 @@ final class BoardPublisher {
             forName: .EKEventStoreChanged, object: eventStore, queue: .main
         ) { [weak self] _ in
             guard let self else { return }
-            Task { @MainActor in self.schedulePublish(after: 2) }
+            Task { @MainActor in
+                self.lastStoreChange = .now
+                self.schedulePublish(after: 2)
+            }
         }
     }
 
@@ -173,6 +179,25 @@ final class BoardPublisher {
             } else {
                 return
             }
+        }
+    }
+
+    /// Asks calendar servers for anything this device has not fetched yet.
+    /// EventKit never says it is finished, so this returns at the first
+    /// change it reports, or after `timeout` seconds when nothing is new.
+    ///
+    /// Only for publishes that start from outside, such as the Shortcuts
+    /// action. The refresh can itself post `EKEventStoreChanged`, which
+    /// schedules a publish; if that publish asked for a refresh as well, the
+    /// two would keep each other going forever.
+    func refreshSources(timeout: Double) async {
+        refreshStatus()
+        guard !LookoutStore.isDemo, hasCalendarAccess || hasRemindersAccess else { return }
+        let asked = Date.now
+        let deadline = asked.addingTimeInterval(timeout)
+        eventStore.refreshSourcesIfNecessary()
+        while lastStoreChange < asked, Date.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(250))
         }
     }
 

@@ -60,6 +60,7 @@ private struct SettingsList: View {
     var body: some View {
         List {
             statusSection
+            automationsSection
             calendarSection
             remindersSection
             panelsSection
@@ -185,6 +186,30 @@ private struct SettingsList: View {
     private func loadAccountStatus() async {
         guard !LookoutStore.isDemo else { return }
         accountStatus = try? await CKContainer(identifier: LookoutStore.cloudContainerIdentifier).accountStatus()
+    }
+
+    // MARK: Automations
+
+    private var automationsSection: some View {
+        Section {
+            if let shortcut = AutomationSetup.sharedShortcut() {
+                Link(destination: shortcut) {
+                    Label("Automations", systemImage: "clock.arrow.circlepath")
+                }
+            } else {
+                NavigationLink {
+                    AutomationsView()
+                } label: {
+                    Label("Automations", systemImage: "clock.arrow.circlepath")
+                }
+            }
+        } footer: {
+            if AutomationSetup.sharedShortcut() == nil {
+                Text("Publish when you close the Calendar app and every 3 hours, without opening Lookout.")
+            } else {
+                Text("Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app. If Notify is on for an automation, make sure Confirm Before Run is off. In the shortcut’s info, under Privacy, make sure Allow Running When Locked is on.")
+            }
+        }
     }
 
     // MARK: Calendar
